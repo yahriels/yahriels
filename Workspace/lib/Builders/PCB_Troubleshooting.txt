@@ -1,0 +1,126 @@
+Context:{
+Ok so I am working on updating a stimulation and record system build on hardware from open ephys and Intan.
+
+In our v1.0 we use a 16 headstage from Intan with unipolar inputs (Part #C3334 RHD 16ch), and connect it the open ephys data acquisition board using a commutator fitted with SPI adapter boards on the top side and bottom side, which then connects to the headstage via an SPI tether cable that has 12 conductors. TO provide stimulation, a separate cable and connector is needed/provided to provide stimulation separate of the intan hardware.
+
+Here is how the system is organized top to bottom
+
+Open Ephys DAQ
+|
+SPI tether
+|
+Commutator (Top side = to FPGA; Bottom side = to RHD2000 Chip)
+{
+Table 1. Pin Locations of SPI Signals and Power Wires on v.1.0 system
+
+Signal                  PZN-12-AA Pin Number          PZN-12-AA Pin Number
+                        (SPI Master Side)             (SPI Slave Side)
+                        (CPU or FPGA)                 (RHD2000 Chip)
+--------------------------------------------------------------------------
+CS+                     B1                            T1
+CS-                     T1                            B1
+SCLK+                   B2                            T2
+SCLK-                   T2                            B2
+MOSI+                   B3                            T3
+MOSI-                   T3                            B3
+MISO1+                  B4                            T4
+MISO1-                  T4                            B4
+MISO2+                  B5                            T5
+MISO2-                  T5                            B5
+Power (+3.2V to +3.6V)  B6                            T6
+Ground                  T6                            B6
+}
+|
+SPI tether
+|
+Intan Headstage RHD 2000 Chip (v.1.0)
+|
+Headcap
+|
+Rat
+}
+
+We then moved onto designing a second version of the system v.2.0 where we build our own intan headstage, but routed in 1 channel of stimulation through the SPI adapter board where everything else was unchanged except for the fact it now uses a RHD2216 chip with bipolar inputs instead of unipolar inputs.
+For some reason, when I connect this custom headstage to the DAQ, it is recognized and can communicate with the DAQ and can record or visualize data, but the ADC channels or data lines show a lot of noise/saturation that is random when nothing is plugged in, do you know what may be the potential reason for that?
+Here is how that new system is implemented:{
+
+Open Ephys DAQ
+|
+SPI tether
+|
+Commutator (Top side = to FPGA; Bottom side = to RHD2000 Chip)
+{
+Table 2. Pin Locations of SPI Signals and Power Wires on v.2.0 system
+
+Signal                  PZN-12-AA Pin Number          PZN-12-AA Pin Number
+                        (SPI Master Side)             (SPI Slave Side)
+                        (CPU or FPGA)                 (RHD2000 Chip)
+--------------------------------------------------------------------------
+CS+                     B1                            T1
+CS-                     T1                            B1
+SCLK+                   B2                            T2
+SCLK-                   T2                            B2
+MOSI+                   B3                            T3
+MOSI-                   T3                            B3
+MISO1+                  B4                            T4
+MISO1-                  T4                            B4
+STIM+                   B5                            T5
+STIM-                   T5                            B5
+Power (+3.2V to +3.6V)  B6                            T6
+Ground                  T6                            B6
+}
+|
+SPI tether
+|
+Custom Headstage RHD 2216 Chip (v.2.0)
+|
+Headcap
+|
+Rat
+
+}
+
+
+OK so I am working on a PCB Design for v3.0. where we are trying to switch over to using uHDMI connectors and uHDMI cables, that now have 19 conductors instead of the 12 conductors through the SPI, and I am not able to currently connect or power on or communicate with the RHD2216 chip on the headstage, where I did have success with the custom headstage (v2.0) we made earlier. I don't know where to start as far as tracking down the problems and issues.
+Key differences are that the uHDMI headstage v.3.0 is now moved up further higher up on the diagram, the v.3.0 headstage also now has 2 channels of stimulation (routed through commutator), and now there needs to be another adapter board to convert the 12 pin spi connectors to the 19 pin uHDMI connectors.
+Here is how this system would be different:{
+
+
+Open Ephys DAQ
+|
+SPI tether
+|
+Commutator (Top side = to FPGA; Bottom side = to RHD2000 Chip)
+{
+Table 3. Pin Locations of SPI Signals and Power Wires for v.3.0
+
+Signal                  PZN-12-AA Pin Number          PZN-12-AA Pin Number          uHDMI Pin Number
+                        (SPI Master Side)             (SPI Slave Side)              (SPI Slave Side)
+                        (CPU or FPGA)                 (RHD2000 Chip)                
+--------------------------------------------------------------------------
+CS+                     B1                            T1
+CS-                     T1                            B1
+SCLK+                   B2                            T2
+SCLK-                   T2                            B2
+MOSI+                   B3                            T3
+MOSI-                   T3                            B3
+MISO1+                  B4                            T4
+MISO1-                  T4                            B4
+MISO2+                  B5                            T5
+MISO2-                  T5                            B5
+Power (+3.2V to +3.6V)  B6                            T6
+Ground                  T6                            B6
+}
+|
+
+|
+uHDMI tether
+|
+uHDMI Headstage RHD 2216 Chip (v.3.0)
+|
+Headcap
+|
+Rat
+
+
+}
